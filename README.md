@@ -26,11 +26,17 @@ Based on [Cruncher by bas][Cruncher]; a Linux/Termux port tuned for mobile ARM p
 
 **Optional (for extra features & speed):**
 * `parallel` (GNU Parallel for multi-core batch processing)
-* `python3` (used by [`tools/godot-repack-helper.py`][godot-helper] for Godot `.ctex`/`.stex` and `.oggstr`/`.oggvorbisstr` re-encoding, Ren'Py WebP RIFF repair, and [`rpatool`][rpatool])
+* `python3` (used by [`tools/godot-repack-helper.py`][godot-helper] for Godot `.ctex`/`.stex` and `.oggstr`/`.oggvorbisstr` re-encoding, Ren'Py WebP RIFF repair, [`rpatool`][rpatool], and [`unrpa`][unrpa])
 * `pckt` (built from [`tools/pckt`][pckt] submodule for Godot `.pck` and embedded executable extraction/repacking)
 * `mono` / `nodejs` (only required if using external helper tools such as [`MvDecryptor`][MvDecryptor], `RgssDecryptor`, or [`soldata-decryptor`][decryptor])
 
-**Termux Quick Install:**
+**Termux Install (Prebuilt `.deb` from Releases):**
+```bash
+pkg install ./cruncher_*_all.deb
+```
+*(Bundles `cruncher`, `rpatool`, `unrpa`, `mvdecryptor`, `rgssdecryptor`, `soldata-decryptor`, and required core dependencies automatically.)*
+
+**Termux Manual Dependencies Install:**
 ```bash
 pkg install bash coreutils ffmpeg imagemagick parallel python clang make openssl
 ```
@@ -40,6 +46,13 @@ pkg install bash coreutils ffmpeg imagemagick parallel python clang make openssl
 git submodule update --init --recursive
 make -C tools/pckt && make -C tools/pckt install
 ```
+
+**Building Termux `.deb` Package from Source:**
+```bash
+git submodule update --init --recursive
+./build.sh
+```
+*(Generates `cruncher_<version>_all.deb` in the repository root using the version declared in `cruncher`, or pass an explicit tag via `./build.sh v0.5.7`.)*
 
 ## Features
 
@@ -63,7 +76,7 @@ Functionally, it performs the same core task as the original Windows script: it 
 * **Fast Single-Pass Mobile VP9 (`-a`):** Uses tuned single-pass `libvpx-vp9` (`-speed 5`, `-tile-columns 2`) for 4x–6x faster video encoding on mobile ARM CPUs (with 2-pass `libvpx-vp9` as the default when `-a` is omitted).
 * **Built-in Archive & Decryption Integration:**
   * If [`pckt`][pckt] is detected, unpacks and repacks Godot `.pck` archives and embedded executables directly from the menu.
-  * If [`rpatool`][rpatool] (`tools/rpatool/rpatool.py`) is detected, unpacks and repacks Ren'Py `.rpa` archives directly from the menu.
+  * If [`rpatool`][rpatool] (`tools/rpatool/rpatool.py`) is detected, unpacks and repacks Ren'Py `.rpa` archives directly from the menu (falls back to [`unrpa`][unrpa] for extraction-only if `rpatool` is unavailable).
   * If [`MvDecryptor`][MvDecryptor] is detected, decrypts RPG Maker MV/MZ assets (`.rpgmvp`/`.png_`, `.rpgmvo`/`.ogg_`, `.rpgmvm`/`.m4a_`) directly from the menu using low-memory chunked streaming, case-insensitive path resolution, and automatic PNG header key detection.
   * If [`RgssDecryptor`][RgssDecryptor script] is detected, unpacks RPGM VX Ace `Game.rgss3a` archives directly from the menu.
 * **See Also:** [Alternative tool RPGM MV/MZ][Alternative tool Rpgm MV MZ], [Alternative tool RPGM VX Ace][Alternative tool Rpgm VX Ace], and [Alternative tool Ren'Py][Alternative tool RenPy].
@@ -108,18 +121,18 @@ You can pass configuration either as **CLI flags** (`./cruncher -m RPGM -a -q 80
 | `-h` / `--help` | — | — | Print the 60-column CLI usage summary and exit. |
 | — | `FFMPEG` | *(auto)* | Path to the `ffmpeg` executable. |
 | — | `CONVERT` | *(auto)* | Path to the ImageMagick executable (prefers `magick`, falls back to `convert`). |
-| — | `PYTHON3` | *(auto)* | Path to `python3` for [`godot-repack-helper.py`][godot-helper] and [`rpatool`][rpatool]. |
+| — | `PYTHON3` | *(auto)* | Path to `python3` for [`godot-repack-helper.py`][godot-helper], [`rpatool`][rpatool], and [`unrpa`][unrpa]. |
 | — | `GODOT_HELPER` | *(auto)* | Path to [`tools/godot-repack-helper.py`][godot-helper] for `.ctex`/`.stex` and `.oggstr`/`.oggvorbisstr` compaction. |
 | — | `PCKT` | *(auto)* | Path to [`pckt`][pckt] for Godot `.pck` and embedded executable extraction/repacking. |
 | — | `RPATOOL` | *(auto)* | Path to [`rpatool`][rpatool] (`tools/rpatool/rpatool.py`) for `.rpa` archive operations. |
+| — | `UNRPA` | *(auto)* | Path to [`unrpa`][unrpa] (`tools/unrpa/unrpa`) as a fallback for `.rpa` archive extraction when `RPATOOL` is missing. |
 | — | `MVDECRYPTOR` | *(auto)* | Path to [`MvDecryptor`][MvDecryptor] for RPGM MV/MZ asset decryption. |
 | — | `RGSSDECRYPTOR` | *(auto)* | Path to [`RgssDecryptor`][RgssDecryptor script] for RPGM VX Ace archive extraction. |
 
 ### Usage (tl;dr)
 
-1. Install required packages: `bash`, `ffmpeg`, and `imagemagick` (plus `parallel`, `python3`, and [`pckt`][pckt] for multi-core processing and Godot archive support).
-2. Copy `cruncher` to `/usr/bin/` (or `$PREFIX/bin/` on Termux) and mark it executable (`chmod +x`).
-3. Navigate to your game directory and run:
+1. Install via the prebuilt Termux `.deb` release (`pkg install ./cruncher_*_all.deb`), or install required packages manually (`bash`, `ffmpeg`, `imagemagick`, plus `parallel`, `python3`, and [`pckt`][pckt]) and copy `cruncher` to `/usr/bin/` (or `$PREFIX/bin/` on Termux) with `chmod +x`.
+2. Navigate to your game directory and run:
    ```bash
    cruncher
    ```
@@ -170,7 +183,7 @@ RgssDecryptor --proj Game.rgss3a
 
 1. Download [the modified Mono executable][RgssDecryptor] into a folder (e.g., `/usr/lib/rpgm/RgssDecrypter.exe`).  
    *(The modified binary fixes backslash path separators when running under Mono on Linux.)*
-2. Create an executable wrapper script in your `$PATH` (e.g., `/usr/bin/RgssDecryptor`) with `chmod +x`:
+2. Create an executable wrapper script in your `$PATH` (e.g., `/usr/bin/RgssDecrypter`) with `chmod +x`:
    ```sh
    #!/bin/bash
    mono "/usr/lib/rpgm/RgssDecrypter.exe" "$@"
@@ -240,6 +253,7 @@ Otherwise:
 [pckt]: tools/pckt
 [parallel]: https://www.gnu.org/software/parallel/
 [rpatool]: tools/rpatool
+[unrpa]: tools/unrpa
 [MvDecryptor]: tools/mvdecryptor
 [RgssDecryptor script]: tools/rgssdecryptor
 [WebP method]: https://manpages.debian.org/testing/webp/cwebp.1.en.html#m
