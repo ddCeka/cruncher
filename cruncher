@@ -131,8 +131,8 @@ Usage: cruncher [options] [MODE]
   -h         Show this help message and exit
 
 Env: FFMPEG, CONVERT, PCKT, PYTHON3, GODOT_HELPER,
-     VAAPI_DEVICE, PARALLEL_, RPATOOL, MVDECRYPTOR,
-     RGSSDECRYPTOR.
+     VAAPI_DEVICE, PARALLEL_, RPATOOL, UNRPA,
+     MVDECRYPTOR, RGSSDECRYPTOR.
 $HR
 END
 }
@@ -221,6 +221,7 @@ function parse-args {
         fi
     fi
     : "${RPATOOL:=$(command -v rpatool 2>/dev/null || command -v rpatool.py 2>/dev/null)}"
+    : "${UNRPA:=$(command -v unrpa 2>/dev/null || command -v unrpa.py 2>/dev/null)}"
     : "${MVDECRYPTOR:=$(command -v mvdecryptor 2>/dev/null)}"
     : "${RGSSDECRYPTOR:=$(command -v rgssdecryptor 2>/dev/null)}"
 
@@ -359,6 +360,7 @@ function init {
     [[ ! -x "$PYTHON3" || -d "$PYTHON3" ]] && PYTHON3=""
     [[ ! -f "$GODOT_HELPER" ]] && GODOT_HELPER=""
     [[ ! -x "$RPATOOL" || -d "$RPATOOL" ]] && RPATOOL=""
+    [[ ! -x "$UNRPA" || -d "$UNRPA" ]] && UNRPA=""
     [[ ! -x "$MVDECRYPTOR" || -d "$MVDECRYPTOR" ]] && MVDECRYPTOR=""
     [[ ! -x "$RGSSDECRYPTOR" || -d "$RGSSDECRYPTOR" ]] && RGSSDECRYPTOR=""
     [[ "$PARALLEL_" = '-' || ! -x "$PARALLEL_" || -d "$PARALLEL_" ]] && PARALLEL_=""
@@ -382,6 +384,10 @@ END
     if [ "$MODE" = RenPy ] && [ -n "$RPATOOL" ]; then
         cat <<END
   x) Extract *.rpa        c) Repack *.rpa/
+END
+    elif [ "$MODE" = RenPy ] && [ -n "$UNRPA" ]; then
+        cat <<END
+  x) Extract *.rpa
 END
     fi
     if [ "$MODE" = RPGM ] && [ -n "$MVDECRYPTOR" ]; then
@@ -428,6 +434,7 @@ END
             ;;
         x)
             [ "$MODE" = RenPy ] && [ -n "$RPATOOL" ] && rpa unpack
+            [ "$MODE" = RenPy ] && [ -z "$RPATOOL" ] && [ -n "$UNRPA" ] && rpa unpack
             [ "$MODE" = Godot ] && [ -n "$PCKT" ] && godot-pck unpack
             ;;
         c)
@@ -474,6 +481,7 @@ function params-info {
     print-param "PYTHON3"      "${PYTHON3:-none}"
     print-param "GODOT_HELPER" "${GODOT_HELPER:-none}"
     print-param "RPATOOL"      "${RPATOOL:-none}"
+    print-param "UNRPA"        "${UNRPA:-none}"
     print-param "MVDECRYPTOR"  "${MVDECRYPTOR:-none}"
     print-param "RGSSDECRYPTOR" "${RGSSDECRYPTOR:-none}"
     echo "$HR"
@@ -491,7 +499,11 @@ function rpa {
         printf "  %s\n" "$(fit60-path "$FILE" 58)"
         (( COUNTER++ ))
         if [ "$1" = unpack ]; then
-            "$RPATOOL" -xo "$FILE~/" "$FILE" || { popd >/dev/null; exit 1; }
+            if [ -n "$RPATOOL" ]; then
+                "$RPATOOL" -xo "$FILE~/" "$FILE" || { popd >/dev/null; exit 1; }
+            else
+                "$UNRPA" -m -p "$FILE~/" "$FILE" || { popd >/dev/null; exit 1; }
+            fi
         else
             pushd "$FILE" >/dev/null || { popd >/dev/null; return; }
             "$RPATOOL" -c "../$(basename "$FILE")~" ./* || { popd >/dev/null; popd >/dev/null; exit 1; }
