@@ -335,13 +335,13 @@ def build_godot4_ogg_rsrc(pages, granules, sample_rate, loop, loop_offset):
     TYPE_OBJECT = 24
 
     def pack_str(s):
-        b = s.encode("utf-8") + b" "
+        b = s.encode("utf-8") + b""
         return struct.pack("<I", len(b)) + b
 
     def pad4(buf):
         rem = len(buf) % 4
         if rem:
-            buf.extend(b" " * (4 - rem))
+            buf.extend(b"" * (4 - rem))
 
     strings = ["packet_sequence", "loop", "loop_offset", "packet_data", "granule_positions", "sampling_rate"]
     str_tbl = bytearray(struct.pack("<I", len(strings)))
@@ -383,8 +383,8 @@ def build_godot4_ogg_rsrc(pages, granules, sample_rate, loop, loop_offset):
     out.extend(pack_str("AudioStreamOggVorbis"))
     out.extend(struct.pack("<Q", 0))
     out.extend(struct.pack("<I", 0))
-    out.extend(b" " * 16)
-    out.extend(b" " * (11 * 4))
+    out.extend(b"" * 16)
+    out.extend(b"" * (11 * 4))
 
     out.extend(str_tbl)
     out.extend(struct.pack("<I", 0))
@@ -414,10 +414,10 @@ def build_godot4_ogg_rsrc(pages, granules, sample_rate, loop, loop_offset):
 def _extract_loop_metadata(data):
     loop = False
     loop_offset = 0.0
-    loop_idx = data.find(b"   loop")
-    if loop_idx >= 0 and b"      " in data[loop_idx:]:
+    loop_idx = data.find(b"loop")
+    if loop_idx >= 0 and b"" in data[loop_idx:]:
         loop = True
-    off_idx = data.find(b"   loop_offset")
+    off_idx = data.find(b"loop_offset")
     if off_idx >= 0:
         # Scan nearby for TYPE_FLOAT (3) followed by f64
         scan_start = max(64, len(data) - 256)
@@ -475,7 +475,7 @@ def repack_audio(path, ffmpeg_bin, tmp_dir):
         with open(path, "wb") as f:
             f.write(prefix)
             f.write(new_ogg)
-            f.write(b" " * pad_len)
+            f.write(b"" * pad_len)
             f.write(b"RSRC")
         return True
 
