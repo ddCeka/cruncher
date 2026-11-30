@@ -1,0 +1,48 @@
+name: Build and Release Termux DEB
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Validate scripts and tag version
+        run: |
+          set -euo pipefail
+
+          SCRIPT_VER=$(grep -m1 '^VERSION=' cruncher | cut -d'"' -f2)
+          if [ "$SCRIPT_VER" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag version ($GITHUB_REF_NAME) does not match cruncher VERSION ($SCRIPT_VER)"
+            exit 1
+          fi
+
+          bash -n cruncher build.sh
+          sh -n tools/rgssdecryptor
+          python3 -m py_compile tools/mvdecryptor tools/unrpa/unrpa
+
+      - name: Build Termux .deb package
+        id: build
+        env:
+          MAINTAINER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          chmod +x build.sh
+          ./build.sh "$GITHUB_REF_NAME"
+          echo "deb_file=cruncher_${GITHUB_REF_NAME#v}_all.deb" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release and attach .deb
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.build.outputs.deb_file }}
+          generate_release_notes: true
