@@ -20,7 +20,7 @@ cp README.md "$PREFIX_PATH/share/doc/cruncher"
 cp tools/mvdecryptor "$PREFIX_PATH/bin/mvdecryptor"
 cp tools/rgssdecryptor "$PREFIX_PATH/bin/rgssdecryptor"
 cp tools/rpatool/rpatool.py "$PREFIX_PATH/bin/rpatool"
-cp tools/unrpa/unrpa "$PREFIX_PATH/bin/unrpa"
+cp tools/unrpa/python-version/unrpa "$PREFIX_PATH/bin/unrpa"
 cp -r tools/soldata-decryptor "$PREFIX_PATH/lib/soldata-decryptor"
 cp tools/RgssDecrypter.exe "$PREFIX_PATH/lib/rpgm/RgssDecrypter.exe"
 

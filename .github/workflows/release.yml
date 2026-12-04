@@ -29,7 +29,7 @@ jobs:
 
           bash -n cruncher build.sh
           sh -n tools/rgssdecryptor
-          python3 -m py_compile tools/mvdecryptor tools/unrpa/unrpa
+          python3 -m py_compile tools/mvdecryptor tools/unrpa/python-version/unrpa
 
       - name: Build Termux .deb package
         id: build

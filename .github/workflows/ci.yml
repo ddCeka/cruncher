@@ -22,7 +22,7 @@ jobs:
           set -euo pipefail
           bash -n cruncher
           sh -n tools/rgssdecryptor
-          python3 -m py_compile tools/mvdecryptor tools/rpatool/rpatool.py tools/unrpa/unrpa tools/godot-repack-helper.py
+          python3 -m py_compile tools/mvdecryptor tools/rpatool/rpatool.py tools/unrpa/python-version/unrpa tools/godot-repack-helper.py
           ./cruncher --help
           python3 tools/mvdecryptor --help
-          python3 tools/unrpa/unrpa --version
+          python3 tools/unrpa/python-version/unrpa --version
