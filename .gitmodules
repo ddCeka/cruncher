@@ -1,6 +1,3 @@
-[submodule "tools/rgss-decryptor"]
-	path = tools/rgss-decryptor
-	url = git@github.com:ddCeka/RGSS-Decryptor.git
 [submodule "tools/rpatool"]
 	path = tools/rpatool
 	url = git@github.com:ddCeka/rpatool.git
